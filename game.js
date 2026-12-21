@@ -50,10 +50,11 @@ function brickTile(base, mortar, hi) {
 
 /* ---------- sound ---------- */
 let AC = null;
+function getAC() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC; }
 function sfx(t) {
   if (META.muted) return;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    getAC();
     if (AC.state === 'suspended') AC.resume();
     const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime;
     const P = { hit: ['square', 220, 60, .12], block: ['triangle', 520, 300, .1], card: ['square', 660, 880, .05],
@@ -69,7 +70,7 @@ function sfx(t) {
 const META_KEY = 'murderinc_meta_v1', RUN_KEY = 'murderinc_run_v1';
 function loadJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-let META = Object.assign({ diamonds: 0, unlocked: { vito: 1 }, perks: {}, runs: 0, wins: 0, best: 0, muted: 0 }, loadJSON(META_KEY, {}));
+let META = Object.assign({ diamonds: 0, unlocked: { vito: 1 }, perks: {}, runs: 0, wins: 0, best: 0, muted: 0, music: 1 }, loadJSON(META_KEY, {}));
 const saveMeta = () => saveJSON(META_KEY, META);
 let R = null, C = null, screen = 'title';
 function saveRun() { if (R) saveJSON(RUN_KEY, R); }
@@ -253,7 +254,7 @@ function showTitle() {
       <button class="btn" data-a="vault">THE VAULT ${img('diamond', 2)}${META.diamonds}</button>
       <button class="btn" data-a="playbook">THE PLAYBOOK</button>
       <button class="btn" data-a="howto">HOW TO PLAY</button>
-      <button class="btn small" data-a="mute">SOUND: ${META.muted ? 'OFF' : 'ON'}</button>
+      <div class="row"><button class="btn small" data-a="music">MUSIC: ${META.music ? 'ON' : 'OFF'}</button><button class="btn small" data-a="mute">SFX: ${META.muted ? 'OFF' : 'ON'}</button></div>
     </nav>
     <p class="stats">Runs ${META.runs} · Cities taken ${META.wins} · Deepest floor ${META.best}</p>
   </section>`;
@@ -1113,6 +1114,7 @@ document.addEventListener('click', ev => {
     case 'vault': return showVault();
     case 'howto': return showHowTo();
     case 'mute': META.muted = META.muted ? 0 : 1; saveMeta(); if (screen === 'title') showTitle(); else { closeModal(); toast('Sound ' + (META.muted ? 'off' : 'on')); } return;
+    case 'music': META.music = META.music ? 0 : 1; saveMeta(); MUSIC.toggle(!!META.music); if (screen === 'title') showTitle(); else { closeModal(); toast('Music ' + (META.music ? 'on' : 'off')); } return;
     case 'title': return showTitle();
     case 'start': sfx('coin'); return newRun(ds.c);
     case 'unlock': { const c = CHARS[ds.c]; if (META.diamonds >= c.cost) { META.diamonds -= c.cost; META.unlocked[ds.c] = 1; saveMeta(); sfx('buy'); } return showChars(); }
@@ -1124,7 +1126,8 @@ document.addEventListener('click', ev => {
       <button class="btn red" data-a="close">RESUME</button>
       <button class="btn" data-a="playbook">THE PLAYBOOK</button>
       <button class="btn" data-a="howto">HOW TO PLAY</button>
-      <button class="btn" data-a="mute">SOUND: ${META.muted ? 'OFF' : 'ON'}</button>
+      <button class="btn" data-a="music">MUSIC: ${META.music ? 'ON' : 'OFF'}</button>
+      <button class="btn" data-a="mute">SFX: ${META.muted ? 'OFF' : 'ON'}</button>
       <button class="btn" data-a="quit">SAVE & QUIT</button>
       <button class="btn" data-a="abandon">ABANDON RUN</button></div>`);
     case 'quit': saveRun(); return showTitle();
@@ -1219,6 +1222,10 @@ addEventListener('resize', () => { if (screen === 'combat' && C) renderCombat(tr
   root.setProperty('--brick0', `url(${brickTile('#2a2233', '#120c18', '#352b41')})`);
   applySkin();
   showTitle();
+  const musicFor = () => screen === 'combat' ? (C && C.kind === 'boss' ? 'boss' : 'combat') : ['title', 'chars', 'vault', 'end'].includes(screen) ? 'title' : 'map';
+  setInterval(() => MUSIC.want(musicFor()), 300);
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => MUSIC.unlock(), true));
+  document.addEventListener('visibilitychange', () => MUSIC.pause(document.hidden));
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => { });
   }
