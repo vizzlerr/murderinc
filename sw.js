@@ -1,5 +1,5 @@
 /* MURDER INC. offline cache — bump VERSION when you ship changes */
-const VERSION = 'murderinc-v7';
+const VERSION = 'murderinc-v8';
 const FILES = ['./', 'index.html', 'data.js', 'content.js', 'music.js', 'game.js', 'manifest.webmanifest',
   'fonts/ps2p.woff2', 'fonts/vt323.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

@@ -165,7 +165,7 @@ function fxText(fx) {
       case 'pw': return POWTXT[a](b);
       case 'cashcover': return `Gain Cover equal to ${a}% of your cash (max ${b}).`;
       case 'cashdmg': return `Deal ${a}% of your cash as damage (max ${b}).`;
-      case 'exe': return `If target is under ${a}% HP, it dies. Bosses take ${b} instead.`;
+      case 'exe': return `Under ${a}% HP: it dies. Boss: ${b} dmg.`;
       case 'frenzy': return `Deal ${a} x${b}. Under 50% HP: x${c} instead.`;
       case 'dbl': return `Deal ${a}. +${b} if target is Bleeding.`;
       case 'nextb': return `Next turn: +${a} Cover.`;
@@ -830,7 +830,7 @@ function renderCombat(noFlush) {
   const selD = selCard ? cd(selCard) : null;
   const targeting = selD && needsTarget(selD);
   const pw = Math.round(R.hp / R.maxHp * 100);
-  const handW = Math.min(window.innerWidth, 520) - 16, cw = 86, nh = C.hand.length;
+  const handW = Math.min(window.innerWidth, 520) - 16, cw = 92, nh = C.hand.length;
   const ov = nh * cw + (nh - 1) * 4 > handW ? Math.ceil((nh * cw - handW) / Math.max(1, nh - 1)) : -4;
   let hint;
   if (selD) hint = `<b>${esc(selD.name)}</b> · ${esc(cardText(selD))} <em>${targeting ? (alive().length > 1 ? 'Tap a target.' : 'Tap again or tap the target.') : 'Tap again to play.'}</em>`;
